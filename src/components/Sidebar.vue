@@ -26,6 +26,10 @@ function createCharacter() {
   const character = store.createCharacter()
   store.updateCharacter(character.id, { name: newCharacterName.value.trim() })
   router.push(`/character/${character.id}`)
+  closeCreateDialog()
+}
+
+function closeCreateDialog() {
   showCreateDialog.value = false
   newCharacterName.value = ''
 }
@@ -177,27 +181,29 @@ function handleFileImport(event) {
     </div>
 
     <!-- Create Character Dialog -->
-    <dialog v-model="showCreateDialog" class="dialog" @close="newCharacterName = ''">
-      <div class="dialog-content">
-        <h3>Nova Ficha de Personagem</h3>
-        <p class="text-muted">Digite o nome do personagem para começar</p>
-        <div class="input-group">
-          <label class="input-label">Nome</label>
-          <input
-            type="text"
-            v-model="newCharacterName"
-            class="input-field"
-            placeholder="Nome do personagem"
-            autofocus
-            @keyup.enter="createCharacter"
-          />
-        </div>
-        <div class="dialog-actions">
-          <button class="btn btn-secondary" @click="showCreateDialog = false">Cancelar</button>
-          <button class="btn btn-primary" @click="createCharacter" :disabled="!newCharacterName.trim()">Criar</button>
+    <div v-if="showCreateDialog" class="dialog-overlay" @click.self="closeCreateDialog">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="create-dialog-title">
+        <div class="dialog-content">
+          <h3 id="create-dialog-title">Nova Ficha de Personagem</h3>
+          <p class="text-muted">Digite o nome do personagem para começar</p>
+          <div class="input-group">
+            <label class="input-label">Nome</label>
+            <input
+              type="text"
+              v-model="newCharacterName"
+              class="input-field"
+              placeholder="Nome do personagem"
+              autofocus
+              @keyup.enter="createCharacter"
+            />
+          </div>
+          <div class="dialog-actions">
+            <button class="btn btn-secondary" @click="closeCreateDialog">Cancelar</button>
+            <button class="btn btn-primary" @click="createCharacter" :disabled="!newCharacterName.trim()">Criar</button>
+          </div>
         </div>
       </div>
-    </dialog>
+    </div>
   </aside>
 </template>
 
@@ -487,5 +493,60 @@ function getClassLabel(value) {
   .sidebar.collapsed .sidebar-actions-bottom .btn span:not(.btn-icon) {
     display: block;
   }
+}
+
+/* Dialog Overlay */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  z-index: 1000;
+  animation: fadeIn var(--transition-fast);
+}
+
+.dialog {
+  background: var(--bg-card);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp var(--transition-normal);
+}
+
+.dialog-content {
+  padding: var(--space-xl);
+}
+
+.dialog-content h3 {
+  margin-bottom: var(--space-xs);
+}
+
+.dialog-content > .text-muted:first-of-type {
+  margin-bottom: var(--space-lg);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-color);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 </style>

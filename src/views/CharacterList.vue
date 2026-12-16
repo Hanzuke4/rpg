@@ -23,7 +23,12 @@ function handleExportAll() {
     store.downloadAllCharactersFile()
     success('Backup completo baixado')
   }
+  closeExportDialog()
+}
+
+function closeExportDialog() {
   showExportAllDialog.value = false
+  exportFormat.value = 'rpgpedia'
 }
 
 function downloadJSON(data, filename) {
@@ -209,32 +214,34 @@ onMounted(() => {
     </div>
 
     <!-- Export All Dialog -->
-    <dialog v-model="showExportAllDialog" class="dialog" @close="exportFormat = 'rpgpedia'">
-      <div class="dialog-content">
-        <h3>Exportar Todas as Fichas</h3>
-        <p class="text-muted">Escolha o formato de exportação</p>
+    <div v-if="showExportAllDialog" class="dialog-overlay" @click.self="closeExportDialog">
+      <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="export-dialog-title">
+        <div class="dialog-content">
+          <h3 id="export-dialog-title">Exportar Todas as Fichas</h3>
+          <p class="text-muted">Escolha o formato de exportação</p>
 
-        <div class="input-group">
-          <label class="input-label">Formato</label>
-          <select v-model="exportFormat" class="input-field">
-            <option value="rpgpedia">RPGpedia (JSON otimizado)</option>
-            <option value="full">Backup Completo (JSON com todos os dados)</option>
-          </select>
-        </div>
+          <div class="input-group">
+            <label class="input-label">Formato</label>
+            <select v-model="exportFormat" class="input-field">
+              <option value="rpgpedia">RPGpedia (JSON otimizado)</option>
+              <option value="full">Backup Completo (JSON com todos os dados)</option>
+            </select>
+          </div>
 
-        <p class="text-muted text-sm mt-sm">
-          <strong>RPGpedia:</strong> Formato otimizado para importação no RPGpedia, contém apenas dados essenciais da ficha.
-        </p>
-        <p class="text-muted text-sm">
-          <strong>Backup Completo:</strong> Inclui todos os metadados, IDs internos e histórico para restauração total.
-        </p>
+          <p class="text-muted text-sm mt-sm">
+            <strong>RPGpedia:</strong> Formato otimizado para importação no RPGpedia, contém apenas dados essenciais da ficha.
+          </p>
+          <p class="text-muted text-sm">
+            <strong>Backup Completo:</strong> Inclui todos os metadados, IDs internos e histórico para restauração total.
+          </p>
 
-        <div class="dialog-actions">
-          <button class="btn btn-secondary" @click="showExportAllDialog = false">Cancelar</button>
-          <button class="btn btn-primary" @click="handleExportAll">Exportar</button>
+          <div class="dialog-actions">
+            <button class="btn btn-secondary" @click="closeExportDialog">Cancelar</button>
+            <button class="btn btn-primary" @click="handleExportAll">Exportar</button>
+          </div>
         </div>
       </div>
-    </dialog>
+    </div>
 
     <!-- Import File Input (hidden) -->
     <input type="file" id="import-file" accept=".json" @change="handleImportFile" class="sr-only" />
@@ -452,5 +459,60 @@ function confirmDelete(id) {
   .character-card-actions .btn-primary {
     flex: 1 1 100%;
   }
+}
+
+/* Dialog Overlay */
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-md);
+  z-index: 1000;
+  animation: fadeIn var(--transition-fast);
+}
+
+.dialog {
+  background: var(--bg-secondary);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  max-width: 480px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: slideUp var(--transition-normal);
+}
+
+.dialog-content {
+  padding: var(--space-lg);
+}
+
+.dialog-content h3 {
+  margin-bottom: var(--space-sm);
+}
+
+.dialog-content > .text-muted:first-of-type {
+  margin-bottom: var(--space-lg);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+  margin-top: var(--space-lg);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--border-color);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 </style>
